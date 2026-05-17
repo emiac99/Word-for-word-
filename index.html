@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>WORDS FROM WORD</title>
+
+<style>
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body{
+  font-family:Arial,sans-serif;
+  background:linear-gradient(to bottom,#101728,#1f2d4d);
+  color:white;
+  min-height:100vh;
+  padding:15px;
+  text-align:center;
+}
+
+/* MAIN CARD */
+.card{
+  max-width:430px;
+  margin:20px auto;
+  background:rgba(255,255,255,0.06);
+  backdrop-filter:blur(10px);
+  border-radius:28px;
+  padding:20px;
+  box-shadow:0 10px 30px rgba(0,0,0,.35);
+  border:1px solid rgba(255,255,255,.08);
+}
+
+/* TOP INFO */
+.top{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:20px;
+}
+
+.pill{
+  flex:1;
+  background:rgba(255,255,255,0.08);
+  border-radius:999px;
+  padding:12px;
+  font-weight:bold;
+  font-size:15px;
+  box-shadow:0 4px 10px rgba(0,0,0,.2);
+}
+
+/* TITLE */
+h1{
+  font-size:32px;
+  margin-bottom:10px;
+}
+
+#level{
+  margin-bottom:20px;
+  color:#ffd54f;
+  font-size:24px;
+}
+
+/* LETTERS */
+#letters{
+  margin:20px 0;
+}
+
+.letters-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+
+  width:58px;
+  height:58px;
+
+  margin:6px;
+
+  border-radius:18px;
+
+  background:linear-gradient(
+    to bottom,
+    #4fc3f7,
+    #0288d1
+  );
+
+  color:white;
+  font-size:28px;
+  font-weight:bold;
+
+  box-shadow:0 6px 14px rgba(0,0,0,.25);
+
+  transition:.15s;
+}
+
+.letters-btn:active{
+  transform:scale(.92);
+}
+
+/* INPUT */
+input{
+  width:100%;
+  padding:15px;
+  border:none;
+  outline:none;
+  border-radius:16px;
+  margin:15px 0;
+  font-size:18px;
+  text-align:center;
+  background:#fff;
+  color:#222;
+}
+
+/* BUTTONS */
+button{
+  border:none;
+  border-radius:16px;
+  padding:13px 16px;
+  margin:6px;
+  cursor:pointer;
+
+  color:white;
+  font-size:15px;
+  font-weight:bold;
+
+  transition:.2s;
+
+  background:linear-gradient(
+    to bottom,
+    #66bb6a,
+    #43a047
+  );
+
+  box-shadow:0 6px 12px rgba(0,0,0,.25);
+}
+
+button:hover{
+  transform:translateY(-2px);
+}
+
+button:active{
+  transform:scale(.96);
+}
+
+/* SPECIAL BUTTONS */
+#pauseBtn{
+  background:linear-gradient(to bottom,#ffb74d,#f57c00);
+}
+
+#soundBtn{
+  background:linear-gradient(to bottom,#9575cd,#673ab7);
+}
+
+#nextLevelBtn{
+  background:linear-gradient(to bottom,#ffd54f,#f9a825);
+  color:#222;
+}
+
+/* TEXT */
+p{
+  margin:10px 0;
+}
+
+.small{
+  min-height:30px;
+  font-size:15px;
+  color:#ffe082;
+  margin-top:15px;
+}
+
+/* FOUND WORDS */
+#found{
+  min-height:70px;
+  margin-top:10px;
+  padding:12px;
+  border-radius:16px;
+  background:rgba(255,255,255,.06);
+  line-height:1.8;
+  font-size:17px;
+}
+
+/* HOME SCREEN */
+#homeScreen h1{
+  margin-top:10px;
+}
+
+#levelGrid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:14px;
+  margin-top:25px;
+}
+
+/* LEVEL BUTTONS */
+#levelGrid button{
+  height:70px;
+  border-radius:50%;
+  font-size:18px;
+  font-weight:bold;
+
+  background:linear-gradient(
+    to bottom,
+    #42a5f5,
+    #1565c0
+  );
+}
+
+/* LOCKED LEVEL */
+#levelGrid button:disabled{
+  background:#555;
+  opacity:.45;
+}
+
+/* ⚠️ LOW LIFE EFFECT */
+.danger{
+  color:#ff5252;
+  font-weight:bold;
+  animation:pulse .8s infinite;
+}
+
+@keyframes pulse{
+  0%{transform:scale(1);}
+  50%{transform:scale(1.12);}
+  100%{transform:scale(1);}
+}
+
+/* MOBILE */
+@media(max-width:480px){
+
+  .letters-btn{
+    width:52px;
+    height:52px;
+    font-size:24px;
+  }
+
+  button{
+    width:100%;
+  }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- 🏠 HOME SCREEN -->
+<div id="homeScreen" class="card">
+  <h1>Words from word</h1>
+  <h3>Select Level</h3>
+  <div id="levelGrid"></div>
+</div>
+
+<!-- 🎮 GAME SCREEN -->
+<div id="gameScreen" class="card" style="display:none;">
+
+<button onclick="watchAd()">📺 Watch Ad (+40 coins)</button>
+
+<button onclick="watchAd2()">📺 Watch Ad (1 hint)</button>
+
+<button onclick="watchAd3()">📺 Watch Ad (+25 seconds)</button>
+
+  <div class='top'>
+    <div class='pill'>🪙 Coins: <span id='coins'>0</span></div>
+    <div class='pill'>❤️ Lives: <span id='lives'>3</span></div>
+  </div>
+
+  <h1>Word Challenge</h1>
+  <h2 id='level'>Level 1</h2>
+
+  <div id='letters'></div>
+
+  <button onclick='useHint()'>💡 Hint (100 coins)</button>
+
+  <p>Time Left: <span id='time'></span>s</p>
+  <p>Need Words: <span id='need'></span></p>
+
+  <input id='wordInput' placeholder='Enter a word'>
+  <br>
+
+  <button onclick="showHome()">🏠 Home</button>
+  <button onclick='submitWord()'>Submit</button>
+
+  <button id="pauseBtn" onclick="togglePause()">⏸ Pause</button>
+  <button id="soundBtn" onclick="toggleSound()">🔊 Sound On</button>
+  <button onclick='startLevel()'>Restart</button>
+
+  <button onclick='nextLevel()' id="nextLevelBtn" style="display:none;">
+    Next Level
+  </button>
+
+  <h3>Found Words</h3>
+  <div id='found'></div>
+
+  <p class='small' id='msg'></p>
+
+<!-- 🔊 SOUNDS -->
+<audio id="soundWin" src="win.mp3"></audio>
+<audio id="soundWrong" src="wrong.mp3"></audio>
+<audio id="soundClick" src="click.mp3"></audio>
+<audio id="soundLose" src="lose.mp3"></audio>
+
+<!-- 🎵 BACKGROUND MUSIC -->
+<audio id="bgMusic" loop>
+  <source src="bgmusic.mp3" type="audio/mpeg">
+</audio>
+
+</div>
+
+<script>
+const levels = [
+{letters:'OGD',time:85,need:3,answers:['dog','god','do','go']},
+{letters:'ATC',time:85,need:3,answers:['cat','act','at']},
+{letters:'OPT',time:85,need:3,answers:['top','to','pot']},
+{letters:'OBKO',time:85,need:3,answers:['book','ok','boo']},
+{letters:'HIFS',time:75,need:3,answers:['fish','if','is','his']},
+{letters:'ARTE',time:160,need:8,answers:['rate','tear','tare','era','eat','tea','ate','are','ear','rat','tar','art']},
+{letters:'ENOT',time:135,need:5,answers:['note','tone','one','on','no','to','not','toe']},
+{letters:'ALTS',time:110,need:4,answers:['salt','last','slat','as','at','sat']},
+{letters:'OMNO',time:75,need:3,answers:['moon','no','on','moo']},
+{letters:'ALMP',time:110,need:4,answers:['lamp','pal','palm','map','lap','amp']},
+{letters:'APLNT',time:140,need:5,answers:['plant','plan','pant','lap','tan','an','pan','ant']},
+{letters:'REBAD',time:135,need:5,answers:['bread','bead','bear','read','bad','red','are','dear']},
+{letters:'RTAIN',time:160,need:6,answers:['train','rain','rant','rich','ran','in','ant','rat','air']},
+{letters:'CRIAH',time:145,need:5,answers:['chair','hair','arch','rich','car','air']},
+{letters:'ONETS',time:155,need:6,answers:['stone','tones','note','no','toe','to','net','tone','notes','on','set','one']},
+{letters:'ICRKB',time:135,need:5,answers:['brick','crib','rib','rick','irk']},
+{letters:'SILEM',time:135,need:5,answers:['smile','slime','mile','miles','lie','lies','me','lime']},
+{letters:'WERTA',time:195,need:8,answers:['water','wear','tear','ear','art','rate','rat','eat','tea','ate','war','are','wet','tare']},
+{letters:'HOUSE',time:140,need:6,answers:['house','shoe','hose','us','so','hoe','use']},
+{letters:'CLOUD',time:140,need:5,answers:['cloud','cold','could','do','loud']},
+{letters:'STREAM',time:350,need:15,answers:['steam','stream','terms','term','smart','team','meat','seat','same','ears','ear','teams','eat','tea','ate','rat','mat','rats','ram','sam','tear','star','tame','sat','stare','set','seam']},
+{letters:'MASTER',time:345,need:15,answers:['master','stream','terms','term','smart','steam','meat','star','eat','ate','ears','tea','rat','mat','ram','rats','team','tame','mars','set','seam','stare','are','seat','ear','same']},
+{letters:'GARDEN',time:345,need:15,answers:['garden','danger','earn','range','den','ran','rag','end','drag','read','near','dear','nerd','ear','era','red','are','grade']},
+{letters:'POCKET',time:130,need:5,answers:['pocket','poke','poet','kept','cop','pot','top']},
+{letters:'MARKET',time:230,need:10,answers:['market','maker','eat','make','era','ear','are','meat','tear','arm','mat','ram','rat','mark','tea','ate','take','rate']},
+{letters:'PLANET',time:330,need:15,answers:['planet','panel','net','late','plate','ape','plane','pet','tape','tap','ten','pen','pan','an','ant','lent','plan','ate','tea','eat','plant','lane']},
+{letters:'SILVER',time:120,need:5,answers:['silver','liver','is','vile','lies','lie','vise','live','lives','rise']},
+{letters:'ORANGE',time:190,need:8,answers:['orange','range','or','era','go','rag','near','gear','ran','anger','gone']},
+{letters:'POWDER',time:190,need:8,answers:['powder','power','rod','woe','roe','dope','wed','red','or','rode','word','rope']},
+{letters:'FARMER',time:190,need:8,answers:['farmer','frame','arm','are','me','fame','far','fear','rare','ram','farm','fare']},
+{letters:'BOTTLE',time:125,need:5,answers:['bottle','bolt','belt','let','bote','toe','to','lot']},
+{letters:'CANDLE',time:220,need:10,answers:['candle','clean','and','lean','lane','ace','den','lead','cane','can','lend','end','land','lace','deal']},
+{letters:'ROCKET',time:120,need:5,answers:['rocket','coke','core','or','rock']},
+{letters:'DRAGON',time:190,need:8,answers:['dragon','groan','go','no','on','drag','rag','ran','god','rang','road']},
+{letters:'POETRY',time:195,need:8,answers:['poetry','poet','type','yet','rope','to','toe','try','pet','pot','rope']},
+{letters:'WINTER',time:190,need:8,answers:['winter','write','in','wine','it','net','tire','tin','ten','win','went','wire','rent']},
+{letters:'SUMMER',time:120,need:5,answers:['summer','sure','user','me','sum','use','us','muse']},
+{letters:'NATURE',time:220,need:9,answers:['nature','true','turn','rute','ten','art','net','tune','ran','run','ate','eat','tea','rent']},
+{letters:'NATION',time:120,need:5,answers:['nation','anion','to','no','on','non','in','into','anti']},
+{letters:'HEALTH',time:135,need:6,answers:['health','heat','late','he','ate','tea','eat','let','hate','heal']},
+{letters:'SCHOOL',time:60,need:3,answers:['school','cool','solo','holo','so']},
+{letters:'PEOPLE',time:60,need:3,answers:['people','peel','pole','peep','pope','lope']},
+{letters:'FREEDOM',time:120,need:5,answers:['freedom','free','for','reed','deem','rome','more','deer','from']},
+{letters:'CAPTAIN',time:210,need:10,answers:['captain','paint','cat','ant','tap','pan','nap','cain','in','it','pain','cap','panic','anti']},
+{letters:'MYSTERY',time:220,need:5,answers:['mystery','rest','my','set','yet','term','yes']},
+{letters:'VICTORY',time:100,need:5,answers:['victory','city','to','it','riot','tray']},
+{letters:'JOURNEY',time:100,need:5,answers:['journey','your','our','on','run','joy','jury']},
+{letters:'KINGDOM',time:210,need:10,answers:['kingdom','king','no','kin','kid','kind','monk','ink','in','doing','mind']},
+{letters:'LIBERTY',time:220,need:10,answers:['liberty','liter','it','rib','lite','bite','yet','be','let','bet','tile','rely']},
+{letters:'TREASURE',time:320,need:15,answers:['treasure','secure','at','rat','art','sue','sat','rare','seat','reset','rest','set','tree','ate','tea','eat','sure','tease','rate']},
+{letters:'ESCAPED',time:445,need:20,answers:['escaped','cap','cape','pad','spa','sap','see','ace','peas','seep','dace','cade','aped','aced','cease','scape','pace','space','spaced','case','ape','deep','seed','sad','capes','caps']},
+{letters:'CAPABLE',time:220,need:10,answers:['capable','cap','able','ape','lap','be','cable','leap','bale','lace','cab','clap','peal','pale','plea']},
+{letters:'OGD',time:65,need:3,answers:['dog','god','do','go']},
+{letters:'ATC',time:65,need:3,answers:['cat','act','at']},
+{letters:'OPT',time:65,need:3,answers:['top','to','pot']},
+{letters:'OBKO',time:65,need:3,answers:['book','ok','boo']},
+{letters:'HIFS',time:65,need:4,answers:['fish','if','is','his']},
+{letters:'ARTE',time:140,need:9,answers:['rate','tear','tare','era','eat','tea','ate','are','ear','rat','tar','art']},
+{letters:'ENOT',time:115,need:6,answers:['note','tone','one','net','no','on','to','not','toe']},
+{letters:'ALTS',time:90,need:5,answers:['salt','last','slat','as','at','sat']},
+{letters:'OMNO',time:55,need:3,answers:['moon','no','on','moo']},
+{letters:'ALMP',time:90,need:5,answers:['lamp','pal','palm','map','lap','amp']},
+{letters:'APLNT',time:120,need:6,answers:['plant','plan','pant','lap','tan','an','pan','ant']},
+{letters:'REBAD',time:115,need:6,answers:['bread','bead','bear','read','bad','red','are','dear']},
+{letters:'RTAIN',time:140,need:7,answers:['train','rain','rant','at','ran','in','ant','rat','air']},
+{letters:'CRIAH',time:125,need:7,answers:['chair','hair','arch','rich','car','air']},
+{letters:'ONETS',time:135,need:6,answers:['stone','tones','note','no','toe','to','tone','notes','on','set','one']},
+{letters:'ICRKB',time:115,need:5,answers:['brick','crib','rib','rick','irk']},
+{letters:'SILEM',time:115,need:6,answers:['smile','slime','mile','miles','lie','lies','me','lime']},
+{letters:'WERTA',time:175,need:9,answers:['water','wear','tear','ear','art','rate','rat','eat','tea','ate','war','are','wet','tare']},
+{letters:'HOUSE',time:120,need:6,answers:['house','shoe','hose','us','so','hoe','use']},
+{letters:'CLOUD',time:120,need:5,answers:['cloud','cold','could','do','loud']},
+{letters:'STREAM',time:330,need:17,answers:['steam','stream','terms','term','smart','team','meat','seat','same','ear','ears','teams','eat','tea','ate','rat','mat','rats','ram','sam','tear','star','tame','sat','stare','set','seam']},
+{letters:'MASTER',time:325,need:17,answers:['master','stream','terms','term','smart','steam','meat','star','eat','ate','tea','rat','mat','ram','rats','ears','team','tame','mars','set','seam','stare','are','seat','ear','same']},
+{letters:'GARDEN',time:325,need:16,answers:['garden','danger','earn','range','den','ran','rag','end','drag','read','near','dear','nerd','ear','era','red','are','grade']},
+{letters:'POCKET',time:110,need:6,answers:['pocket','poke','poet','kept','cop','pot','top']},
+{letters:'MARKET',time:210,need:12,answers:['market','maker','eat','make','era','ear','are','meat','tear','arm','mat','ram','rat','mark','tea','ate','take','rate']},
+{letters:'PLANET',time:310,need:17,answers:['planet','panel','net','late','plate','ape','plane','pet','tape','tap','ten','pen','pan','an','ant','lent','plan','ate','tea','eat','plant','lane']},
+{letters:'SILVER',time:110,need:7,answers:['silver','liver','is','vile','lies','lie','vise','live','lives','rise']},
+{letters:'ORANGE',time:170,need:8,answers:['orange','range','or','era','go','rag','near','gear','ran','anger','gone']},
+{letters:'POWDER',time:170,need:10,answers:['powder','power','rod','woe','roe','dope','wed','red','or','rode','word','rope']},
+{letters:'FARMER',time:170,need:10,answers:['farmer','frame','arm','are','me','fame','far','fear','rare','ram','farm','fare']},
+{letters:'BOTTLE',time:105,need:6,answers:['bottle','bolt','belt','let','bote','toe','to','lot']},
+{letters:'CANDLE',time:200,need:12,answers:['candle','clean','and','lean','lane','ace','den','lead','cane','can','lend','end','land','lace','deal']},
+{letters:'ROCKET',time:100,need:5,answers:['rocket','coke','core','to','or','rock']},
+{letters:'DRAGON',time:170,need:9,answers:['dragon','groan','go','no','on','drag','rag','ran','god','rang','road']},
+{letters:'POETRY',time:175,need:9,answers:['poetry','poet','type','yet','rope','to','toe','try','pet','pot','rope']},
+{letters:'WINTER',time:170,need:10,answers:['winter','write','in','wine','it','net','tire','tin','ten','win','went','wire','rent']},
+{letters:'SUMMER',time:100,need:6,answers:['summer','sure','user','me','sum','use','us','muse']},
+{letters:'NATURE',time:200,need:10,answers:['nature','true','turn','rute','ten','art','net','tune','ran','run','ate','eat','tea','rent']},
+{letters:'NATION',time:100,need:6,answers:['nation','anion','to','no','on','non','in','into','anti']},
+{letters:'HEALTH',time:115,need:8,answers:['health','heat','late','he','ate','tea','eat','let','hate','heal']},
+{letters:'SCHOOL',time:40,need:4,answers:['school','cool','solo','holo','so']},
+{letters:'PEOPLE',time:40,need:4,answers:['people','peel','pole','peep','pope','lope']},
+{letters:'FREEDOM',time:100,need:6,answers:['freedom','free','for','reed','deem','rome','more','deer','from']},
+{letters:'CAPTAIN',time:190,need:12,answers:['captain','paint','cat','ant','tap','pan','nap','cain','in','it','pain','cap','panic','anti']},
+{letters:'MYSTERY',time:200,need:5,answers:['mystery','rest','my','set','yet','term','yes']},
+{letters:'VICTORY',time:80,need:5,answers:['victory','city','to','it','riot','tray']},
+{letters:'JOURNEY',time:80,need:5,answers:['journey','your','our','on','run','joy','jury']},
+{letters:'KINGDOM',time:190,need:10,answers:['kingdom','king','no','kin','kid','kind','monk','ink','in','doing','mind']},
+{letters:'LIBERTY',time:200,need:10,answers:['liberty','liter','it','rib','lite','bite','yet','be','let','bet','tile','rely']},
+{letters:'TREASURE',time:300,need:15,answers:['treasure','secure','at','rat','art','sue','sat','rare','seat','reset','rest','set','tree','ate','tea','eat','sure','tease','rate']},
+{letters:'ESCAPED',time:425,need:20,answers:['escaped','cap','cape','pad','spa','sap','see','ace','peas','seep','dace','cade','aped','aced','cease','scape','pace','space','spaced','case','ape','deep','seed','sad','capes','caps']},
+{letters:'CAPABLE',time:200,need:10,answers:['capable','cap','able','ape','lap','be','cable','leap','bale','lace','cab','clap','peal','pale','plea']},
+{letters:'OGD',time:45,need:3,answers:['dog','god','do','go']},
+{letters:'ATC',time:45,need:3,answers:['cat','act','at']},
+{letters:'OPT',time:45,need:3,answers:['top','to','pot']},
+{letters:'OBKO',time:45,need:3,answers:['book','ok','boo']},
+{letters:'HIFS',time:45,need:3,answers:['fish','if','is','his']},
+{letters:'ARTE',time:120,need:8,answers:['rate','tear','tare','era','eat','tea','ate','are','ear','rat','tar','art']},
+{letters:'ENOT',time:95,need:5,answers:['note','tone','one','net','on','no','to','not','toe']},
+{letters:'ALTS',time:70,need:4,answers:['salt','last','slat','as','at','sat']},
+{letters:'OMNO',time:35,need:3,answers:['moon','no','on','moo']},
+{letters:'ALMP',time:70,need:4,answers:['lamp','pal','palm','map','lap','amp']},
+{letters:'APLNT',time:100,need:5,answers:['plant','plan','pant','tan','an','pan','ant']},
+{letters:'REBAD',time:95,need:5,answers:['bread','bead','bear','read','bad','red','are','dear']},
+{letters:'RTAIN',time:120,need:6,answers:['train','rain','rant','ran','in','ant','rat','air']},
+{letters:'CRIAH',time:105,need:5,answers:['chair','hair','arch','rich','car','air']},
+{letters:'ONETS',time:115,need:9,answers:['stone','tones','note','no','toe','to','tone','notes','on','set','one']},
+{letters:'ICRKB',time:95,need:5,answers:['brick','crib','rib','rick','irk']},
+{letters:'SILEM',time:95,need:7,answers:['smile','slime','mile','miles','lie','lies','me','lime']},
+{letters:'WERTA',time:155,need:8,answers:['water','wear','tear','ear','art','rate','rat','eat','tea','ate','war','are','wet','tare']},
+{letters:'HOUSE',time:100,need:6,answers:['house','shoe','hose','us','so','hoe','use']},
+{letters:'CLOUD',time:100,need:5,answers:['cloud','cold','could','do','loud']},
+{letters:'STREAM',time:310,need:15,answers:['steam','stream','ear','terms','term','smart','ears','team','meat','seat','same','teams','eat','tea','ate','rat','mat','rats','ram','sam','tear','star','tame','sat','stare','set','seam']},
+{letters:'MASTER',time:305,need:15,answers:['master','stream','terms','term','smart','steam','meat','star','eat','ate','tea','rat','mat','ram','rats','team','tame','mars','set','ears','seam','stare','are','seat','ear','same']},
+{letters:'GARDEN',time:305,need:15,answers:['garden','danger','earn','range','den','ran','rag','end','drag','read','near','dear','nerd','ear','era','red','are','grade']},
+{letters:'POCKET',time:90,need:5,answers:['pocket','poke','poet','kept','cop','pot','top']},
+{letters:'MARKET',time:190,need:10,answers:['market','maker','eat','make','era','ear','are','meat','tear','arm','mat','ram','rat','mark','tea','ate','take','rate']},
+{letters:'PLANET',time:290,need:15,answers:['planet','panel','net','late','plate','ape','plane','pet','tape','tap','ten','pen','pan','an','ant','lent','plan','ate','tea','eat','plant','lane']},
+{letters:'SILVER',time:90,need:5,answers:['silver','liver','is','vile','lies','lie','vise','live','lives','rise']},
+{letters:'ORANGE',time:150,need:8,answers:['orange','range','or','era','go','rag','near','gear','ran','anger','gone']},
+{letters:'POWDER',time:150,need:8,answers:['powder','power','rod','woe','roe','dope','wed','red','or','rode','word','rope']},
+{letters:'FARMER',time:150,need:8,answers:['farmer','frame','arm','are','me','fame','far','fear','rare','ram','farm','fare']},
+{letters:'BOTTLE',time:85,need:5,answers:['bottle','bolt','belt','let','bote','toe','to','lot']},
+{letters:'CANDLE',time:180,need:10,answers:['candle','clean','and','lean','lane','ace','den','lead','cane','can','lend','end','land','lace','deal']},
+{letters:'ROCKET',time:80,need:5,answers:['rocket','coke','core','or','rock']},
+{letters:'DRAGON',time:150,need:8,answers:['dragon','groan','go','no','on','drag','rag','ran','god','rang','road']},
+{letters:'POETRY',time:155,need:8,answers:['poetry','poet','type','yet','rope','to','toe','try','pet','pot','rope']},
+{letters:'WINTER',time:150,need:8,answers:['winter','write','in','wine','it','net','tire','tin','ten','win','went','wire','rent']},
+{letters:'SUMMER',time:80,need:5,answers:['summer','sure','user','me','sum','use','us','muse']},
+{letters:'NATURE',time:170,need:9,answers:['nature','true','turn','rute','ten','art','net','tune','ran','run','ate','eat','tea','rent']},
+{letters:'NATION',time:80,need:5,answers:['nation','anion','to','no','on','non','in','into','anti']},
+{letters:'HEALTH',time:95,need:6,answers:['health','heat','late','he','ate','tea','eat','let','hate','heal']},
+{letters:'SCHOOL',time:25,need:3,answers:['school','cool','solo','holo','so']},
+{letters:'PEOPLE',time:25,need:3,answers:['people','peel','pole','peep','pope','lope']},
+{letters:'FREEDOM',time:80,need:5,answers:['freedom','free','for','reed','deem','rome','more','deer','from']},
+{letters:'CAPTAIN',time:170,need:10,answers:['captain','paint','cat','ant','tap','pan','nap','cain','in','it','pain','cap','panic','anti']},
+{letters:'MYSTERY',time:180,need:5,answers:['mystery','rest','my','set','yet','term','yes']},
+{letters:'VICTORY',time:60,need:5,answers:['victory','city','to','it','riot','tray']},
+{letters:'JOURNEY',time:60,need:5,answers:['journey','your','our','on','run','joy','jury']},
+{letters:'KINGDOM',time:170,need:10,answers:['kingdom','king','no','kin','kid','kind','monk','ink','in','doing','mind']},
+{letters:'LIBERTY',time:180,need:10,answers:['liberty','liter','it','rib','lite','bite','yet','be','let','bet','tile','rely']},
+{letters:'TREASURE',time:280,need:17,answers:['treasure','secure','at','rat','art','sue','sat','rare','seat','reset','rest','set','tree','ate','tea','eat','sure','tease','rate']},
+{letters:'ESCAPED',time:405,need:22,answers:['escaped','cap','cape','pad','spa','sap','see','ace','peas','seep','dace','cade','aped','aced','cease','scape','pace','space','spaced','case','ape','deep','seed','sad','capes','caps']},
+{letters:'CAPABLE',time:170,need:12,answers:['capable','cap','able','ape','lap','be','cable','leap','bale','lace','cab','clap','peal','pale','plea']},
+{letters:'OGD',time:25,need:3,answers:['dog','god','do','go']},
+{letters:'ATC',time:25,need:3,answers:['cat','act','at']},
+{letters:'OPT',time:25,need:3,answers:['top','to','pot']},
+{letters:'OBKO',time:25,need:3,answers:['book','ok','boo']},
+{letters:'HIFS',time:425,need:3,answers:['fish','if','is','his']},
+{letters:'ARTE',time:90,need:8,answers:['rate','tear','tare','era','eat','tea','ate','are','ear','rat','tar','art']},
+{letters:'ENOT',time:70,need:5,answers:['note','tone','one','net','on','no','to','not','toe']},
+{letters:'ALTS',time:45,need:4,answers:['salt','last','slat','as','at','sat']},
+{letters:'OMNO',time:20,need:3,answers:['moon','no','on','moo']},
+{letters:'ALMP',time:50,need:4,answers:['lamp','pal','palm','map','lap','amp']},
+{letters:'APLNT',time:75,need:5,answers:['plant','plan','pant','tan','an','pan','ant']},
+{letters:'REBAD',time:70,need:5,answers:['bread','bead','bear','read','bad','red','are','dear']},
+{letters:'RTAIN',time:85,need:6,answers:['train','rain','rant','ran','in','ant','rat','air']},
+{letters:'CRIAH',time:75,need:5,answers:['chair','hair','arch','rich','car','air']},
+{letters:'ONETS',time:85,need:10,answers:['stone','tones','note','no','toe','to','tone','notes','on','set','one']},
+{letters:'ICRKB',time:70,need:5,answers:['brick','crib','rib','rick','irk']},
+{letters:'SILEM',time:70,need:8,answers:['smile','slime','mile','miles','lie','lies','me','lime']},
+{letters:'WERTA',time:125,need:10,answers:['water','wear','tear','ear','art','rate','rat','eat','tea','ate','war','are','wet','tare']},
+{letters:'HOUSE',time:80,need:6,answers:['house','shoe','hose','us','so','hoe','use']},
+{letters:'CLOUD',time:70,need:5,answers:['cloud','cold','could','do','loud']},
+{letters:'STREAM',time:270,need:18,answers:['steam','stream','ear','terms','term','smart','ears','team','meat','seat','same','teams','eat','tea','ate','rat','mat','rats','ram','sam','tear','star','tame','sat','stare','set','seam']},
+{letters:'MASTER',time:265,need:18,answers:['master','stream','terms','term','sat','smart','meat','steam','star','eat','ate','tea','rat','mat','ram','rats','ears','team','tame','mars','set','seam','stare','are','seat','ear','same']},
+{letters:'GARDEN',time:265,need:15,answers:['garden','danger','earn','range','den','ran','rag','end','drag','read','near','dear','nerd','ear','era','red','are','grade']},
+{letters:'POCKET',time:65,need:5,answers:['pocket','poke','poet','kept','cop','pot','top']},
+{letters:'MARKET',time:165,need:13,answers:['market','maker','eat','make','era','ear','are','meat','tear','arm','mat','ram','rat','mark','tea','ate','take','rate']},
+{letters:'PLANET',time:260,need:18,answers:['planet','panel','net','late','plate','ape','plane','pet','tape','tap','ten','pen','pan','an','ant','lent','plan','ate','tea','eat','plant','lane']},
+{letters:'SILVER',time:65,need:8,answers:['silver','liver','is','vile','lies','lie','vise','live','lives','rise']},
+{letters:'ORANGE',time:120,need:8,answers:['orange','range','or','era','go','rag','near','gear','ran','anger','gone']},
+{letters:'POWDER',time:120,need:10,answers:['powder','power','rod','woe','roe','dope','wed','red','or','rode','word','rope']},
+{letters:'FARMER',time:120,need:10,answers:['farmer','frame','arm','are','me','fame','far','fear','rare','ram','farm','fare']},
+{letters:'BOTTLE',time:65,need:6,answers:['bottle','bolt','belt','let','bote','toe','to','lot']},
+{letters:'CANDLE',time:150,need:12,answers:['candle','clean','and','lean','lane','ace','den','lead','cane','can','lend','end','land','lace','deal']},
+{letters:'ROCKET',time:60,need:5,answers:['rocket','coke','core','or','rock']},
+{letters:'DRAGON',time:110,need:10,answers:['dragon','groan','go','no','on','drag','rag','an','god','rang','road']},
+{letters:'POETRY',time:105,need:11,answers:['poetry','poet','type','yet','rope','to','toe','try','pet','pot','rope']},
+{letters:'WINTER',time:110,need:10,answers:['winter','write','in','wine','it','net','tire','tin','ten','win','went','wire','rent']},
+{letters:'SUMMER',time:60,need:7,answers:['summer','sure','user','me','sum','use','us','muse']},
+{letters:'NATURE',time:120,need:12,answers:['nature','true','turn','rute','ten','art','net','tune','ran','run','ate','eat','tea','rent']},
+{letters:'NATION',time:60,need:8,answers:['nation','anion','to','no','on','non','in','into','anti']},
+{letters:'HEALTH',time:65,need:8,answers:['health','heat','late','he','ate','tea','eat','let','hate','heal']},
+{letters:'SCHOOL',time:20,need:4,answers:['school','cool','solo','holo','so']},
+{letters:'PEOPLE',time:20,need:5,answers:['people','peel','pole','peep','pope','lope']},
+{letters:'FREEDOM',time:55,need:8,answers:['freedom','free','for','reed','deem','rome','more','deer','from']},
+{letters:'CAPTAIN',time:130,need:12,answers:['captain','paint','cat','ant','tap','pan','nap','cain','in','it','pain','cap','panic','anti']},
+{letters:'MYSTERY',time:130,need:6,answers:['mystery','rest','my','set','yet','term','yes']},
+{letters:'VICTORY',time:50,need:5,answers:['victory','city','to','it','riot','tray']},
+{letters:'JOURNEY',time:50,need:6,answers:['journey','your','our','on','run','joy','jury']},
+{letters:'KINGDOM',time:125,need:10,answers:['kingdom','king','no','kin','kid','kind','monk','ink','in','doing','mind']},
+{letters:'LIBERTY',time:120,need:12,answers:['liberty','liter','it','rib','lite','bite','yet','be','let','bet','tile','rely']},
+{letters:'TREASURE',time:230,need:18,answers:['treasure','secure','at','rat','art','sue','sat','rare','seat','reset','rest','set','tree','ate','tea','eat','sure','tease','rate']},
+{letters:'ESCAPED',time:355,need:25,answers:['escaped','cap','cape','pad','spa','sap','see','ace','peas','seep','dace','cade','aped','aced','cease','scape','pace','space','spaced','case','ape','deep','seed','sad','capes','caps']},
+{letters:'CAPABLE',time:100,need:15,answers:['capable','cap','able','ape','lap','be','cable','leap','bale','lace','cab','clap','peal','pale','plea']},
+];
+let current = 0, timer, seconds = 0, found = [], coins = 0, lives = 3;
+
+// NEW SYSTEMS
+let streak = 0, bestStreak = 0, lastPlayedDate = '';
+let unlockedLevel = 0;
+let soundOn = true;
+let isPaused = false;
+
+// ELEMENTS
+const levelEl = document.getElementById('level'); 
+const lettersEl = document.getElementById('letters'); 
+const timeEl = document.getElementById('time'); 
+const needEl = document.getElementById('need'); 
+const foundEl = document.getElementById('found'); 
+const msgEl = document.getElementById('msg'); 
+const coinsEl = document.getElementById('coins'); 
+const livesEl = document.getElementById('lives'); 
+
+const soundWin = document.getElementById('soundWin');
+const soundWrong = document.getElementById('soundWrong');
+const soundClick = document.getElementById('soundClick');
+const soundLose = document.getElementById('soundLose');
+const bgMusic = document.getElementById('bgMusic');
+
+function showHome(){ 
+  document.getElementById('homeScreen').style.display = 'block'; 
+  document.getElementById('gameScreen').style.display = 'none'; 
+  renderLevelGrid(); 
+}
+
+// ================= START LEVEL =================
+function startLevel(){ 
+  clearInterval(timer); 
+  found = []; 
+  msgEl.textContent = '';
+
+  document.getElementById('nextLevelBtn').style.display = 'none';
+
+  const lv = levels[current]; 
+  seconds = lv.time;
+
+  levelEl.textContent = 'Level ' + (current + 1); 
+
+  lettersEl.innerHTML = lv.letters
+    .split('')
+    .map(ch => `<span class='letters-btn'>${ch}</span>`)
+    .join('');
+
+  needEl.textContent = lv.need; 
+  renderFound(); 
+  timeEl.textContent = seconds;
+
+  timer = setInterval(() => { 
+    if(!isPaused){
+      seconds--; 
+      timeEl.textContent = seconds;
+
+      if(seconds <= 0){     
+        clearInterval(timer);     
+        lose();   
+      }
+    }
+  }, 1000);
+
+  document.getElementById('wordInput').value = ''; 
+}
+
+// ================= SOUND =================
+function toggleSound(){
+  const btn = document.getElementById('soundBtn');
+
+  soundOn = !soundOn;
+
+  if(soundOn){
+    btn.textContent = '🔊 Sound On';
+
+    bgMusic.volume = 0.3;
+    bgMusic.play();
+
+  } else {
+
+    btn.textContent = '🔇 Sound Off';
+
+    bgMusic.pause();
+  }
+
+  saveGame();
+}
+
+// ================= RENDER =================
+function renderFound(){ 
+  foundEl.innerHTML = found.join(', '); 
+}
+
+function showGame(){
+  document.getElementById('homeScreen').style.display = 'none';
+  document.getElementById('gameScreen').style.display = 'block';
+}
+
+function renderLevelGrid(){ 
+  const grid = document.getElementById('levelGrid'); 
+  grid.innerHTML = '';
+
+  levels.forEach((lvl, index) => { 
+    const btn = document.createElement('button'); 
+    btn.textContent = 'Level ' + (index + 1);
+
+    if(index <= unlockedLevel){     
+      btn.onclick = () => {       
+        current = index;       
+        showGame();       
+        startLevel();     
+      };   
+    } else {     
+      btn.disabled = true;     
+      btn.style.opacity = '0.5';   
+    }    
+
+    grid.appendChild(btn);   
+  }); 
+}
+
+// ================= PAUSE =================
+function togglePause() { 
+  const btn = document.getElementById('pauseBtn'); 
+  const input = document.getElementById('wordInput');
+
+  isPaused = !isPaused;
+
+  if (isPaused) { 
+    msgEl.textContent = 'Paused'; 
+    btn.textContent = '▶ Resume';
+    input.disabled = true;
+  } else { 
+    msgEl.textContent = '';
+    btn.textContent = '⏸ Pause';
+    input.disabled = false;
+  } 
+}
+
+// ================= SUBMIT =================
+function submitWord() { 
+  if (isPaused) { 
+    msgEl.textContent = 'Game is paused'; 
+    return; 
+  }
+
+  const input = document.getElementById('wordInput'); 
+  let w = input.value.trim().toLowerCase(); 
+  if (!w) return;
+
+  const lv = levels[current];
+
+  if (lv.answers.includes(w) && !found.includes(w)) { 
+
+    // SOUND
+    if(soundOn) soundClick.play();
+
+    // STREAK
+    streak++;
+    if(streak > bestStreak) bestStreak = streak;
+
+    found.push(w); 
+
+    let reward = 0.5 + Math.floor(streak / 3);
+    coins += reward; 
+    coinsEl.textContent = coins; 
+
+    renderFound(); 
+
+    let remaining = lv.need - found.length;
+    msgEl.textContent = `🔥 Streak x${streak}! +${reward} coins`;
+    if(remaining > 0){
+      msgEl.textContent += ` | ${remaining} left`;
+    }
+
+    if (found.length >= lv.need) {     
+      win();   
+    }   
+
+  } else { 
+    streak = 0;
+
+    if(soundOn) soundWrong.play();
+
+    msgEl.textContent = 'Wrong word ❌ (streak lost)'; 
+  }
+
+  input.value = ''; 
+}
+
+// ================= WIN =================
+function win(){ 
+  clearInterval(timer); 
+
+  if(soundOn) soundWin.play();
+
+  msgEl.textContent = `✅ Level Passed! Streak: ${streak}`;
+  streak = 0;
+
+  if(current >= unlockedLevel){ 
+    unlockedLevel = current + 1; 
+  }
+
+  saveGame();
+
+  document.getElementById('nextLevelBtn').style.display = 'inline-block'; 
+}
+
+// ================= LOSE =================
+function lose() { 
+  clearInterval(timer);
+
+  if(soundOn) soundLose.play();
+
+  lives--; 
+  livesEl.textContent = lives; 
+
+  // TENSION
+  if(lives === 1){
+    livesEl.classList.add('danger');
+    msgEl.textContent = '⚠️ Last life!';
+  }
+
+  saveGame();
+
+  if (lives <= 0) { 
+    msgEl.textContent = 'Game Over! Restarting...';
+
+    setTimeout(() => {     
+      current = 0;     
+      lives = 3;     
+      coins = 0;      
+
+      coinsEl.textContent = coins;     
+      livesEl.textContent = lives;      
+      livesEl.classList.remove('danger');
+
+      saveGame();     
+      startLevel();   
+    }, 1200);   
+
+  } else { 
+    msgEl.textContent += ' Restarting level...';
+
+    setTimeout(() => {     
+      startLevel();   
+    }, 1000);   
+  } 
+}
+
+// ================= NEXT LEVEL =================
+function nextLevel(){ 
+  current++;
+
+  if(current < levels.length){ 
+    saveGame(); 
+    document.getElementById('nextLevelBtn').style.display = 'none'; 
+    startLevel(); 
+  } else { 
+    alert('You completed all levels!'); 
+    current = 0; 
+    saveGame(); 
+    startLevel(); 
+  } 
+}
+
+// ================= HINT =================
+function useHint(){ 
+  const lv = levels[current];
+
+  if(coins < 100){ 
+    msgEl.textContent = 'Need 100 coins'; 
+    return; 
+  }
+
+  const remaining = lv.answers.filter(a => !found.includes(a));
+
+  if(!remaining.length){ 
+    msgEl.textContent = 'No hints left'; 
+    return; 
+  }
+
+  coins -= 5; 
+  coinsEl.textContent = coins;
+
+  msgEl.textContent = 'Hint: ' + remaining[0]; 
+}
+
+// ================= DAILY REWARD =================
+function dailyReward(){
+  const today = new Date().toDateString();
+
+  if(lastPlayedDate !== today){
+    coins += 5;
+    coinsEl.textContent = coins;
+
+    msgEl.textContent = '🎁 Daily Reward: +5 coins!';
+
+    lastPlayedDate = today;
+    saveGame();
+  }
+}
+
+// ================= SAVE / LOAD =================
+function saveGame(){ 
+  localStorage.setItem('wordGameData', JSON.stringify({ 
+    current, coins, lives, unlockedLevel, bestStreak, lastPlayedDate, soundOn
+  })); 
+}
+
+function watchAd(){
+  if(isPaused){
+    msgEl.textContent = 'Cannot watch ad while paused';
+    return;
+  }
+
+  msgEl.textContent = '⏳ Loading ad...';
+
+  // simulate ad delay (3 seconds)
+  setTimeout(() => {
+
+    let reward = 40;
+
+    // 🔥 BONUS: streak affects reward
+    if(streak >= 5){
+      reward += 5;
+    }
+
+    coins += reward;
+    coinsEl.textContent = coins;
+
+    msgEl.textContent = `🎁 You earned +${reward} coins!`;
+
+    saveGame();
+
+  }, 3000);
+}
+
+function watchAd2(){
+
+  if(isPaused){
+    msgEl.textContent = 'Cannot watch ad while paused';
+    return;
+  }
+
+  const lv = levels[current];
+
+  // remaining unfound words
+  const remaining = lv.answers.filter(a => !found.includes(a));
+
+  if(!remaining.length){
+    msgEl.textContent = 'No hints left';
+    return;
+  }
+
+  msgEl.textContent = '⏳ Loading ad...';
+
+  // simulate rewarded ad
+  setTimeout(() => {
+
+    // pick random hidden word
+    const hintWord =
+      remaining[Math.floor(Math.random() * remaining.length)];
+
+    msgEl.textContent = '💡 Hint: ' + hintWord;
+
+    saveGame();
+
+  }, 3000);
+}
+
+function watchAd3(){
+  if(isPaused){
+    msgEl.textContent = 'Cannot watch ad while paused';
+    return;
+  }
+
+  msgEl.textContent = '⏳ Loading ad...';
+
+  // simulate ad delay (3 seconds)
+  setTimeout(() => {
+
+    let reward = 25;
+
+    seconds += reward;
+    timeEl.textContent = time;
+
+    msgEl.textContent = `🎁 You earned +${reward} seconds!`;
+
+    saveGame();
+
+  }, 3000);
+}
+
+function loadGame(){ 
+  const data = JSON.parse(localStorage.getItem('wordGameData')); 
+
+  if(data){ 
+    current = data.current || 0; 
+    coins = data.coins || 0; 
+    lives = data.lives || 3; 
+    unlockedLevel = data.unlockedLevel || 0; 
+    bestStreak = data.bestStreak || 0;
+    lastPlayedDate = data.lastPlayedDate || '';
+    soundOn = data.soundOn ?? true;
+  }
+
+  coinsEl.textContent = coins;
+  livesEl.textContent = lives;
+
+  document.getElementById('soundBtn').textContent =
+    soundOn ? '🔊 Sound On' : '🔇 Sound Off';
+}
+
+// ================= START =================
+document.getElementById('pauseBtn').textContent = '⏸ Pause';
+
+loadGame(); 
+dailyReward(); 
+showHome();
+
+document.body.addEventListener('click', () => {
+
+  if(soundOn && bgMusic.paused){
+
+    bgMusic.volume = 0.3;
+
+    bgMusic.play().catch(() => {});
+  }
+
+}, { once:true });
+
+document.getElementById('wordInput').addEventListener('keydown', e => { 
+  if(e.key === 'Enter') submitWord(); 
+});
